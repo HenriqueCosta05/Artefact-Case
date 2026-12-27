@@ -1,118 +1,96 @@
-# ArtefactAI · Tarefas
+<h1 align="center">ArtefactAI · Tasks</h1>
+<h3 align="center">Task manager (CRUD) with Next.js and tRPC in an npm workspaces monorepo</h3>
 
-Gerenciador de tarefas (CRUD) com **Next.js 16** no frontend e **tRPC 11** no backend, em um monorepo de npm workspaces.
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/tRPC-2596BE?style=for-the-badge&logo=trpc&logoColor=white" alt="tRPC" />
+  <img src="https://img.shields.io/badge/TanStack_Start-20232A?style=for-the-badge&logo=reactquery&logoColor=white" alt="TanStack Start" />
+  <img src="https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white" alt="Zod" />
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
+</p>
+
+A task list with create, edit, delete and infinite scroll. The front end is Next.js 16 (App Router, SSR, TanStack Query) and the back end is a separate tRPC 11 server. Tasks are kept in memory and are lost when the server restarts.
 
 ```
-ArtefactAI/
-├── .claude/        hooks globais do Claude Code (quality gate)
-├── server/         backend tRPC (Node 26, TypeScript executado nativamente)
-└── client/         frontend Next.js 16 (App Router, SSR, TanStack Query)
+.claude/   Claude Code hooks (quality gate)
+server/    tRPC back end (TypeScript run natively by Node)
+client/    Next.js front end
 ```
 
-## Instalação
+## How it works
 
-### 1. Pré-requisitos
+![Request flow from the browser through the Next.js rewrite to the tRPC server and its in-memory repository](.github/assets/request-flow.svg)
 
-| Ferramenta | Versão | Para quê |
-|---|---|---|
-| Node.js | 24 ou superior | O servidor roda `.ts` direto por type stripping, sem build. Em versões antigas ele não sobe |
-| npm | o que vem com o Node | Workspaces e o lockfile único da raiz |
-| PowerShell 7 (`pwsh`) | opcional | Só para os hooks do Claude Code em `.claude/` |
+**Back end (`server/`).** A task has `id` (generated UUID), `titulo` (required), `descricao` (optional) and `dataCriacao`. The `task` router exposes `list`, `byId`, `create`, `update` and `delete`.
 
-Confira com `node -v` (deve mostrar `v24` ou mais). Se usa [fnm](https://github.com/Schniz/fnm) ou nvm, rode `fnm install 24` e depois `fnm use 24` antes de continuar.
+- **Validation** uses zod at the boundary. An empty or blank title returns `BAD_REQUEST` with `fieldErrors` per field.
+- **Business errors** become `TRPCError`, for example `NOT_FOUND`.
+- **Persistence** sits behind the `TaskRepository` interface, so a database can replace the in-memory version without changing the router.
 
-### 2. Dependências
+**Front end (`client/`).**
 
-Na **raiz** do repositório (nunca dentro de `client/` ou `server/`):
+- **List (`/`)** is rendered on the server for each request. The server component prefetches the first page and hydrates the client's infinite query.
+- **Scrolling and deleting:** more pages load when the end of the list comes into view (`IntersectionObserver`), with a "load more" button as an alternative. Deleting takes two clicks and reports success or failure.
+- **Create and edit (`/tasks/new`, `/tasks/[id]/edit`)** share one form. It shows front-end and back-end errors and disables the button while saving. An unknown id gives a 404.
+
+The user interface text is in Portuguese.
+
+## Setup
+
+You need Node.js 24 or newer (the server runs `.ts` files through type stripping) and npm. PowerShell 7 is only needed for the Claude Code hooks.
+
+Run install at the repository root, never inside `client/` or `server/`, so the workspaces stay linked:
 
 ```bash
 npm install
-```
-
-Um único `npm install` instala os dois workspaces e liga `@artefactai/server` ao `client/` por symlink. Rodar `npm install` dentro de um workspace cria um segundo lockfile e quebra esse vínculo.
-
-### 3. Rodar em desenvolvimento
-
-```bash
 SEED_TASKS=30 npm run dev
 ```
 
-No PowerShell: `$env:SEED_TASKS=30; npm run dev`.
+In PowerShell: `$env:SEED_TASKS=30; npm run dev`. The tRPC server starts on `:4000` and Next.js on `:3000`. `SEED_TASKS` is optional and creates sample tasks.
 
-O comando sobe o servidor tRPC em `:4000` e o Next.js em `:3000`, com logs prefixados por `server` e `client`. Abra <http://localhost:3000>.
+## Scripts
 
-`SEED_TASKS` é opcional e cria tarefas de exemplo para testar o infinite scroll. Sem ele, a lista começa vazia. Os dados ficam em memória e somem quando o servidor reinicia.
+| Script (root) | What it does |
+| --- | --- |
+| `npm run dev` | tRPC server and Next.js together |
+| `npm test` | tests for both workspaces (Vitest) |
+| `npm run lint`, `npm run typecheck` | ESLint and `tsc` on both |
+| `npm run build` | production build of the client |
 
-### 4. Conferir a instalação
-
-```bash
-npm test && npm run lint && npm run typecheck
-```
-
-Os três devem terminar sem erro. É o mesmo critério usado antes de cada commit.
-
-### 5. Build de produção
+Production:
 
 ```bash
 npm run build
 npm run start --workspace server
-npm run start --workspace client
+npm run start --workspace client   # second terminal
 ```
 
-Rode os dois `start` em terminais separados. Se o servidor não estiver em `http://localhost:4000/trpc`, defina `TRPC_SERVER_URL` **antes** do `build`, porque o rewrite é gravado no build.
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `4000` | tRPC server port |
+| `SEED_TASKS` | `0` | number of sample tasks |
+| `TRPC_SERVER_URL` | `http://localhost:4000/trpc` | server URL seen by Next.js. Read at build time, so set it before `npm run build` |
 
-### Problemas comuns
+## Troubleshooting
 
-| Sintoma | Causa | Solução |
-|---|---|---|
-| `SyntaxError` ou `ERR_UNKNOWN_FILE_EXTENSION` ao subir o servidor | Node anterior ao 24 | Atualize o Node (passo 1) |
-| `EADDRINUSE :3000` ou `:4000` | Porta ocupada | Encerre o processo ou use `PORT=4001` no servidor e `TRPC_SERVER_URL` no client |
-| A lista mostra "Não foi possível carregar as tarefas" | Servidor tRPC fora do ar | Use `npm run dev` na raiz, que sobe os dois |
-| `Cannot find module '@artefactai/server'` | `npm install` rodado dentro de um workspace | Apague os `node_modules`, mantenha só o `package-lock.json` da raiz e rode `npm install` na raiz |
+| Symptom | Cause and fix |
+| --- | --- |
+| `SyntaxError` or `ERR_UNKNOWN_FILE_EXTENSION` starting the server | Node older than 24. Upgrade |
+| `EADDRINUSE` on `:3000` or `:4000` | Free the port, or set `PORT` for the server and `TRPC_SERVER_URL` for the client |
+| The list says tasks could not be loaded | The tRPC server is down. Use `npm run dev` at the root |
+| `Cannot find module '@artefactai/server'` | `npm install` was run inside a workspace. Delete the `node_modules` folders and install at the root |
 
-| Script (na raiz) | O que faz |
-|---|---|
-| `npm run dev` | Sobe o servidor tRPC (`:4000`) e o Next.js (`:3000`) juntos |
-| `npm test` | Testes dos dois workspaces (Vitest) |
-| `npm run lint` / `npm run typecheck` | ESLint e `tsc` em ambos |
-| `npm run build` | Build de produção do client |
+## Design decisions
 
-| Variável | Padrão | Onde |
-|---|---|---|
-| `PORT` | `4000` | porta do servidor tRPC |
-| `SEED_TASKS` | `0` | quantidade de tarefas de exemplo |
-| `TRPC_SERVER_URL` | `http://localhost:4000/trpc` | URL do servidor vista pelo Next.js. É lida no build para o rewrite, então defina antes de `npm run build` |
+- **Separate back-end workspace:** the client imports only the `AppRouter` type, so no server code reaches the browser bundle.
+- **Rewrite instead of CORS:** the browser talks to the Next.js origin and the server URL is not exposed.
+- **superjson:** `dataCriacao` arrives as a `Date`.
+- **Cursor on the sort key** (`dataCriacao:id`): deleting while scrolling neither skips nor repeats items.
+- **Fixed time zone** (`America/Sao_Paulo`) so server and browser render identical dates.
+- **Validation limits duplicated in the client** for immediate feedback. The server stays the source of truth.
 
-## Como funciona
+## Quality
 
-```
-navegador ──/trpc──▶ Next.js (rewrite) ──▶ servidor tRPC ──▶ repositório em memória
-                         │
-server components ───────┴── chamada direta (SSR) ──┘
-```
-
-**Backend (`server/`).** Cada tarefa tem `id` (UUID gerado), `titulo` (obrigatório), `descricao` (opcional) e `dataCriacao`. O router `task` expõe `list`, `byId`, `create`, `update` e `delete`.
-- **Validação:** com zod, nas bordas. Título vazio ou só com espaços é rejeitado com `BAD_REQUEST`, e o erro traz `fieldErrors` por campo.
-- **Erros de negócio:** viram `TRPCError`, por exemplo `NOT_FOUND` com a mensagem "Tarefa {id} não encontrada.".
-- **Persistência:** fica atrás da interface `TaskRepository`. A implementação atual é em memória (os dados somem ao reiniciar o servidor) e pode ser trocada por um banco sem mexer no router.
-
-**Frontend (`client/`).**
-- **Listagem (`/`):** renderizada no servidor a cada requisição. O server component pré-carrega a primeira página com `prefetchInfiniteQuery` e a hidrata na query infinita do cliente, então o HTML já chega com as tarefas.
-- **Rolagem e exclusão:** as próximas páginas carregam quando o fim da lista entra na tela (`IntersectionObserver`). Um botão "Carregar mais" serve de alternativa. A exclusão é feita na própria lista, em dois cliques (excluir → confirmar), com mensagem de sucesso ou de erro.
-- **Criação e edição (`/tasks/new`, `/tasks/[id]/edit`):** um formulário só (`TaskForm`), com `useState` e validação antes do envio. Ele mostra tanto os erros do frontend quanto os do backend, e desativa o botão enquanto salva. A edição pré-carrega a tarefa no servidor; id inexistente ou inválido dá 404.
-
-## Decisões
-
-- **Backend como workspace próprio:** o client importa só o *tipo* `AppRouter` (`import type`), então nenhum código do servidor vai para o bundle do navegador.
-- **Rewrite em vez de CORS:** o navegador fala com o mesmo domínio do Next.js, e a URL do servidor não fica exposta ao cliente.
-- **superjson:** `dataCriacao` chega ao cliente como `Date`, não como string.
-- **Cursor pela chave de ordenação:** o cursor da paginação usa a chave de ordenação (`dataCriacao:id`), não um offset. Excluir tarefas durante a rolagem não pula nem repete itens.
-- **Fuso fixo nas datas:** as datas são formatadas em `America/Sao_Paulo` para o HTML do SSR e o do navegador serem idênticos, sem erro de hidratação.
-- **Limites duplicados no client:** os limites de validação (`client/src/lib/task-rules.ts`) repetem os do servidor de propósito, para dar feedback imediato. O servidor continua sendo a fonte da verdade.
-
-## Qualidade
-
-- **Testes do servidor:** cobrem o repositório (paginação, inclusive após exclusões) e o router com `createCaller` (CRUD, título obrigatório, `NOT_FOUND`).
-- **Testes do client:** cobrem as regras de validação e o formulário (bloqueio sem título, estado de envio, erro do backend, falha de rede).
-- **Hooks do Claude Code:** os hooks em `.claude/` verificam a complexidade ciclomática (≤ 10) dos arquivos editados ao fim de cada turno.
-- **Identidade visual:** a identidade visual está em [`client/DESIGN.md`](client/DESIGN.md).
+Server tests cover the repository (pagination after deletes) and the router. Client tests cover the validation rules and the form. Hooks in `.claude/` check cyclomatic complexity of edited files; they depend on scripts installed outside this repository. The visual identity is in [`client/DESIGN.md`](client/DESIGN.md).
