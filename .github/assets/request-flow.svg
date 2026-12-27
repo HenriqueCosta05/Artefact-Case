@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 384" width="880" height="384" role="img" aria-labelledby="request-flow-title request-flow-desc">
+<title id="request-flow-title">How a request travels</title>
+<desc id="request-flow-desc">The browser calls Next.js, which rewrites /trpc to a separate tRPC server that stores tasks in memory; server components call the same server during rendering.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#93c5fd"/></marker></defs>
+<rect width="880" height="384" rx="12" fill="#0b1220"/>
+<text x="32" y="40" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#f1f5f9">How a request travels</text>
+<path d="M216 164 L344 164" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M544 148 L672 148" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M544 188 L672 188" fill="none" stroke="#93c5fd" stroke-width="1.5" marker-end="url(#f)"/>
+<path d="M760 208 L760 280" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="254" y="137" width="52" height="20" rx="3" fill="#0b1220"/>
+<text x="280.0" y="152" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">/trpc</text>
+<rect x="574" y="121" width="68" height="20" rx="3" fill="#0b1220"/>
+<text x="608.0" y="136" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe">REWRITE</text>
+<rect x="590" y="197" width="36" height="20" rx="3" fill="#0b1220"/>
+<text x="608.0" y="212" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#93c5fd">SSR</text>
+<rect x="32" y="120" width="184" height="88" rx="8" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1"/>
+<text x="124.0" y="151.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#f1f5f9" data-box="32,120,184,88">Browser</text>
+<text x="124.0" y="171.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe" data-box="32,120,184,88">React + TanStack</text>
+<text x="124.0" y="189.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe" data-box="32,120,184,88">Query</text>
+<rect x="344" y="120" width="200" height="88" rx="8" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1"/>
+<text x="444.0" y="160.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#f1f5f9" data-box="344,120,200,88">Next.js 16</text>
+<text x="444.0" y="180.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe" data-box="344,120,200,88">SSR + /trpc rewrite</text>
+<rect x="672" y="120" width="176" height="88" rx="8" fill="#1e40af" stroke="#93c5fd" stroke-width="2"/>
+<text x="760.0" y="151.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#f1f5f9" data-box="672,120,176,88">tRPC server</text>
+<text x="760.0" y="171.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe" data-box="672,120,176,88">zod validation</text>
+<text x="760.0" y="189.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe" data-box="672,120,176,88">:4000</text>
+<rect x="672" y="280" width="176" height="72" rx="8" fill="#1e3a8a" stroke="#3b82f6" stroke-width="1"/>
+<text x="760.0" y="312.0" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#f1f5f9" data-box="672,280,176,72">TaskRepository</text>
+<text x="760.0" y="332.0" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" font-weight="400" fill="#bfdbfe" data-box="672,280,176,72">in-memory Map</text>
+</svg>
